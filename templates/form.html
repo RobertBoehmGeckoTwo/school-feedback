@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 40px 16px 80px;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    header { margin-bottom: 36px; }
+    header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { margin-top: 6px; color: #555; font-size: 0.95rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    label .required { color: #e53e3e; margin-left: 2px; }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fafafa;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+      background: #fff;
+    }
+
+    textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+    /* Checkboxes */
+    .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+
+    .checkbox-item:hover { border-color: #4f46e5; background: #fafafe; }
+    .checkbox-item input[type="checkbox"] { display: none; }
+
+    .checkbox-box {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #d0d0d0;
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .checkbox-item.checked { border-color: #4f46e5; background: #f3f0ff; }
+    .checkbox-item.checked .checkbox-box {
+      background: #4f46e5;
+      border-color: #4f46e5;
+    }
+
+    .checkbox-item.checked .checkbox-box::after {
+      content: '';
+      display: block;
+      width: 5px;
+      height: 9px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translateY(-1px);
+    }
+
+    .checkbox-label { font-size: 0.9rem; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: #4338ca; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+    /* Toast */
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 9999;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.success { background: #22c55e; color: #fff; }
+    #toast.error   { background: #ef4444; color: #fff; }
+
+    /* Success overlay */
+    #success-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.95);
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+    }
+
+    #success-overlay.show { display: flex; }
+    .success-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    #success-overlay h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    #success-overlay p { color: #555; margin-bottom: 28px; }
+
+    .another-btn {
+      padding: 12px 28px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .another-btn:hover { background: #4338ca; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Feedback</h1>
+    <p>Vielen Dank für Ihre Teilnahme! Bitte füllen Sie alle Felder aus.</p>
+  </header>
+
+  <form id="feedback-form">
+
+    <!-- Allgemein -->
+    <div class="card">
+      <div class="section-title">Allgemeine Angaben</div>
+
+      <div class="field">
+        <label for="name">Name <span class="required">*</span></label>
+        <input type="text" id="name" name="name" required />
+      </div>
+
+      <div class="field">
+        <label for="schule">An welcher Schule haben Sie den Test durchgeführt? <span class="required">*</span></label>
+        <textarea id="schule" name="schule" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="klassenstufe">Mit welcher Klassenstufe haben Sie getestet? <span class="required">*</span></label>
+        <textarea id="klassenstufe" name="klassenstufe" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="schueler">Wie viele Schüler haben am Test teilgenommen? <span class="required">*</span></label>
+        <textarea id="schueler" name="schueler" required></textarea>
+      </div>
+    </div>
+
+    <!-- Stationen -->
+    <div class="card">
+      <div class="section-title">Stationen</div>
+
+      <div class="field">
+        <label>Welche Stationen haben Sie durchgeführt? <span class="required">*</span></label>
+        <div class="checkbox-group">
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="stationen" value="Station 01 (Orientierung)" />
+            <div class="checkbox-box"></div>
+            <span class="checkbox-label">Station 01 (Orientierung)</span>
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="stationen" value="Station 02 (Sicherheit)" />
+            <div class="checkbox-box"></div>
+            <span class="checkbox-label">Station 02 (Sicherheit)</span>
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="stationen" value="Station 03 (Rücksicht &amp; Miteinander)" />
+            <div class="checkbox-box"></div>
+            <span class="checkbox-label">Station 03 (Rücksicht &amp; Miteinander)</span>
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="stationen" value="Station 04 (Zukunft)" />
+            <div class="checkbox-box"></div>
+            <span class="checkbox-label">Station 04 (Zukunft)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Durchführung -->
+    <div class="card">
+      <div class="section-title">Durchführung</div>
+
+      <div class="field">
+        <label for="dauer">Wie lange hat die Durchführung gedauert? <span class="required">*</span></label>
+        <textarea id="dauer" name="dauer" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="vorbereitung">Wie viel Zeit haben Sie zur Vorbereitung benötigt? <span class="required">*</span></label>
+        <textarea id="vorbereitung" name="vorbereitung" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="materialien">Wie verständlich waren die Materialien? <span class="required">*</span></label>
+        <textarea id="materialien" name="materialien" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="reaktionen">Wie waren die Reaktionen der Schüler? <span class="required">*</span></label>
+        <textarea id="reaktionen" name="reaktionen" required></textarea>
+      </div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="card">
+      <div class="section-title">Ihr Feedback</div>
+
+      <div class="field">
+        <label for="gut">Was hat gut funktioniert? <span class="required">*</span></label>
+        <textarea id="gut" name="gut" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="unklar">Was war unklar? <span class="required">*</span></label>
+        <textarea id="unklar" name="unklar" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="vorschlaege">Haben Sie sonstige Verbesserungsvorschläge? <span class="required">*</span></label>
+        <textarea id="vorschlaege" name="vorschlaege" required></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">Feedback absenden</button>
+  </form>
+</div>
+
+<!-- Success overlay -->
+<div id="success-overlay">
+  <div class="success-icon">✅</div>
+  <h2>Vielen Dank!</h2>
+  <p>Ihr Feedback wurde erfolgreich übermittelt.</p>
+  <button class="another-btn" onclick="resetForm()">Weiteres Feedback einreichen</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  function toggleCheck(label) {
+    const cb = label.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    label.classList.toggle('checked', cb.checked);
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = type;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 4000);
+  }
+
+  function resetForm() {
+    document.getElementById('feedback-form').reset();
+    document.querySelectorAll('.checkbox-item').forEach(el => el.classList.remove('checked'));
+    document.getElementById('success-overlay').classList.remove('show');
+  }
+
+  document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Validate at least one station selected
+    const stationen = document.querySelectorAll('input[name="stationen"]:checked');
+    if (stationen.length === 0) {
+      showToast('Bitte mindestens eine Station auswählen.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Wird übermittelt…';
+
+    try {
+      const formData = new FormData(e.target);
+      const resp = await fetch('/submit', { method: 'POST', body: formData });
+      const data = await resp.json();
+
+      if (data.success) {
+        document.getElementById('success-overlay').classList.add('show');
+      } else {
+        showToast(data.error || 'Unbekannter Fehler', 'error');
+      }
+    } catch (err) {
+      showToast('Fehler: ' + (err.message || 'Netzwerkfehler'), 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Feedback absenden';
+    }
+  });
+</script>
+</body>
+</html>
